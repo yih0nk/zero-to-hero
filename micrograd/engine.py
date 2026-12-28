@@ -49,6 +49,31 @@ class Value:
     def __rsub__(self, other):
         return other + (-self)
 
+    def __pow__(self, k):
+        assert isinstance(k, (int, float)), "only plain-number powers are supported"
+        out = Value(self.data**k, (self,), f"**{k}")
+
+        def _backward():
+            self.grad += k * self.data ** (k - 1) * out.grad
+
+        out._backward = _backward
+        return out
+
+    def __truediv__(self, other):
+        return self * other**-1
+
+    def __rtruediv__(self, other):
+        return other * self**-1
+
+    def exp(self):
+        out = Value(math.exp(self.data), (self,), "exp")
+
+        def _backward():
+            self.grad += out.data * out.grad
+
+        out._backward = _backward
+        return out
+
     def tanh(self):
         t = math.tanh(self.data)
         out = Value(t, (self,), "tanh")
