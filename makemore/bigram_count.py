@@ -16,6 +16,11 @@ def probs(N, smoothing=1):
     return P / P.sum(1, keepdim=True)
 
 
+def nll(P, xs, ys):
+    """Average of -log(probability the model gave to the char that really came next)."""
+    return -P[xs, ys].log().mean().item()
+
+
 def sample(P, g, n=5):
     names = []
     for _ in range(n):
@@ -33,4 +38,7 @@ if __name__ == "__main__":
     xs, ys = bigrams(words)
     N = count_table(xs, ys)
     print(f"{len(words)} names, {len(xs)} bigrams")
+    print(f"NLL, uniform guess (1/27):  {nll(torch.full((27, 27), 1 / 27), xs, ys):.4f}")
+    print(f"NLL, raw counts:            {nll(probs(N, smoothing=0), xs, ys):.4f}")
+    print(f"NLL, counts + 1 smoothing:  {nll(probs(N), xs, ys):.4f}")
     print("samples:", sample(probs(N), torch.Generator().manual_seed(2147483647)))
