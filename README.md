@@ -22,3 +22,29 @@ Needs Python 3.10+, plus `torch` and `pytest` for the test.
 python3 micrograd/train.py
 python3 -m pytest -s micrograd/test_engine.py
 ```
+
+## makemore
+
+A character-level bigram model of names, built two ways, following [building makemore](https://www.youtube.com/watch?v=PaCmpygFfXo). `names.txt` is from his [karpathy/makemore](https://github.com/karpathy/makemore) (MIT License).
+
+- `data.py`: reads the names and turns them into (this character, next character) pairs
+- `bigram_count.py`: counts the pairs into a 27×27 table, turns each row into probabilities, samples names
+- `bigram_nn.py`: the same model as one 27×27 weight matrix trained by gradient descent
+- `compare.py`: runs both and prints their losses side by side
+- `test_bigram.py`: checks the probability rows, the `keepdim` bug and the one-hot row lookup (not from the video)
+
+Loss is the average negative log likelihood over all 228,146 bigrams. Guessing uniformly gives 3.2958.
+
+| Model | Loss |
+|---|---|
+| Counts, no smoothing | 2.4540 |
+| Counts, +1 smoothing | 2.4546 |
+| Net, no regularization, 1,000 steps | 2.4554 |
+| Net, regularization 0.01, 1,000 steps | 2.4604 |
+
+The video prints the net's loss with the regularization penalty added in. Counted that way the last row is 2.4804, and it passes his notebook's 2.4818 between steps 200 and 1,000.
+
+```bash
+python3 makemore/compare.py
+python3 -m pytest makemore/test_bigram.py
+```
