@@ -1,5 +1,5 @@
 import torch
-from data import bigrams, words
+from data import bigrams, itos, words
 
 
 def count_table(xs, ys):
@@ -16,8 +16,21 @@ def probs(N, smoothing=1):
     return P / P.sum(1, keepdim=True)
 
 
+def sample(P, g, n=5):
+    names = []
+    for _ in range(n):
+        out, ix = [], 0
+        while True:
+            ix = torch.multinomial(P[ix], num_samples=1, replacement=True, generator=g).item()
+            if ix == 0:
+                break
+            out.append(itos[ix])
+        names.append("".join(out))
+    return names
+
+
 if __name__ == "__main__":
     xs, ys = bigrams(words)
     N = count_table(xs, ys)
     print(f"{len(words)} names, {len(xs)} bigrams")
-    print("row sums:", probs(N).sum(1)[:3].tolist())
+    print("samples:", sample(probs(N), torch.Generator().manual_seed(2147483647)))
